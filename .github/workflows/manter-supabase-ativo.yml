@@ -1,19 +1,23 @@
 # Mantém o Supabase do plano gratuito acordado (ele pausa após ~7 dias sem uso).
-# Duas vezes por semana faz uma consulta leve ao ranking do jogo.
+# Todo dia grava um horário no banco (função manter_ativo_ping) e lê o ranking do jogo.
 name: Manter Supabase ativo
 
 on:
   schedule:
-    - cron: '17 12 * * 1,4'   # segundas e quintas, 09:17 em Brasília
-  workflow_dispatch:           # botão "Run workflow" para rodar na hora
+    - cron: '17 12 * * *'   # todo dia, 09:17 em Brasília
+  workflow_dispatch:         # botão "Run workflow" para rodar na hora
 
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Consulta leve ao banco
+      - name: Grava a visita no banco
+        run: |
+          curl -sS -f -X POST "https://uznjtjqtcujbidncukbo.supabase.co/rest/v1/rpc/manter_ativo_ping" \
+            -H "apikey: sb_publishable_6XxN2qU84tRtrwGYBzRHHA_s3P16jAV" \
+            -H "Content-Type: application/json" -d '{}'
+      - name: Consulta leve ao ranking
         run: |
           curl -sS -f -X POST "https://uznjtjqtcujbidncukbo.supabase.co/rest/v1/rpc/jogo_top" \
             -H "apikey: sb_publishable_6XxN2qU84tRtrwGYBzRHHA_s3P16jAV" \
-            -H "Content-Type: application/json" \
-            -d '{"p_nivel":"facil"}'
+            -H "Content-Type: application/json" -d '{"p_nivel":"facil"}'
